@@ -103,6 +103,8 @@ Env needed (set in each service):
 
 ---
 
+<a id="known-limitations"></a>
+
 ## ⚠️ Known limitations
 
 The honest scope of this project — including a bug I know about and haven't fixed yet.
