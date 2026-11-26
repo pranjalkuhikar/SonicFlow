@@ -100,3 +100,25 @@ Env needed (set in each service):
 - Ensure storage credentials for cover/audio uploads.
 - Run `npm run build` for Web; start Auth and Music with a process manager.
 - Seed at least one artist account and verify add/remove/delete playlist flows. 
+
+---
+
+## ⚠️ Known limitations
+
+The honest scope of this project — including a bug I know about and haven't fixed yet.
+
+- **No caching layer.** Redis was removed from the stack; every read hits MongoDB.
+  Playlist and track queries are the obvious first candidates.
+- **The notification consumer can lose events.** In
+  `Notification/src/broker/listener.js` the handler is invoked as
+  `callback(...)` without `await`, and `Notification/src/broker/rabbit.js` acks
+  immediately after. If `sendEmail` throws — or the process restarts mid-send — the
+  message is already acked and is gone. There's no retry and no dead-letter queue.
+  This is the first thing I'd fix: await the handler, ack on success, `nack` with
+  requeue on failure, and add a DLX for poison messages.
+- **No automated tests or CI.** Verified by hand against CloudAMQP and a local Mongo.
+- **No hosted demo.** Uploads and playback need a broker, a database and ImageKit
+  credentials, so this is a run-it-locally repo.
+- **Service boundaries are convention, not contract.** Auth and Music each own their
+  models with no shared schema or contract tests between them, so a payload change in
+  one is only caught by reading the other.
